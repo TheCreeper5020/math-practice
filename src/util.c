@@ -54,9 +54,9 @@ IOReturn get_int_answer(long *result, const char *prompt_fmt, ...) {
 
     char answer[1024];
     IOReturn retn = prompt_user(answer, sizeof(answer), prompt_fmt, args);
-    if (retn != IO_SUCCESS) return retn;
-
     va_end(args);
+
+    if (retn != IO_SUCCESS) return retn;
 
     char *endp;
     *result = strtol(answer, &endp, 10);
@@ -75,12 +75,14 @@ IOReturn get_frac_answer(long *num, long *den, const char *prompt_fmt, ...) {
 
     char answer[1024];
     IOReturn retn = prompt_user(answer, sizeof(answer), prompt_fmt, args);
-    if (retn != IO_SUCCESS) return retn;
-
     va_end(args);
 
+    if (retn != IO_SUCCESS) return retn;
+
     if (strchr(answer, '/')) {
-        if (sscanf(answer, " %ld / %ld ", num, den) != 2) return IO_INVALID_FMT;
+        int nscan;
+        if (sscanf(answer, " %ld / %ld %n", num, den, &nscan) != 2) return IO_INVALID_FMT;
+        if (answer[nscan] != '\0') return IO_INVALID_FMT;
         return IO_SUCCESS;
     }
     else {
