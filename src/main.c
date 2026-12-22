@@ -77,6 +77,11 @@ IOReturn read_user_categories(bool selection[static CategoryCount], size_t *num_
             else if (!strcmp(tok, "not")) {
                 remove_next = true;
             }
+            else if (!strcmp(tok, "list")) {
+                for (Category i = 0; i < CategoryCount; i++) {
+                    printf("%c %s\n", selection[i] ? '+' : '-', category_name(i));
+                }
+            }
             else {
                 if (!process_selection(selection, num_selected, tok, remove_next)) {
                     fprintf(stderr, "Invalid category: '%s'\n", tok);
