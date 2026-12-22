@@ -44,7 +44,7 @@ IOReturn get_int_answer(long *result, const char *prompt_fmt, ...) {
     *result = strtol(answer, &endp, 10);
     endp += strspn(endp, " \n\r\v\t\f");
 
-    if (*endp) {
+    if (*endp || endp == answer) {
         return IO_INVALID_FMT;
     }
 
@@ -71,7 +71,7 @@ IOReturn get_frac_answer(long *num, long *den, const char *prompt_fmt, ...) {
         *den = 1;
         endp += strspn(endp, " \n\r\v\t\f");
 
-        if (*endp) {
+        if (*endp || endp == answer) {
             return IO_INVALID_FMT;
         }
 
