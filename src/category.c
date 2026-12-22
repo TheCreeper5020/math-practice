@@ -2,6 +2,7 @@
 #include "arithmetic.h"
 #include <limits.h>
 #include <string.h>
+#include <stdbool.h>
 
 const Category arithmetic[] = {
     Addition,
@@ -11,29 +12,54 @@ const Category arithmetic[] = {
     Exponentiation,
 };
 
+const Category all_categories[CategoryCount] = {
+    Addition,
+    Subtraction,
+    Multiplication,
+    Division,
+    Exponentiation,
+};
+
 const size_t arithmetic_count = sizeof(arithmetic)/sizeof(arithmetic[0]);
 
-int ask_category(Category category) {
+CategoryReturn ask_category(Category category) {
     switch (category) {
         case Addition:          return addition();
         case Subtraction:       return subtraction();
         case Multiplication:    return multiplication();
         case Division:          return division();
         case Exponentiation:    return exponentiation();
-        default:                return INT_MIN;
+        default:                return false;
     }
 }
 
-const Category *get_meta_category(const char *str) {
-    if (!strcmp(str, "arithmetic")) return arithmetic;
-    else                            return NULL;
+const Category *get_meta_category(const char *str, size_t *meta_category_count) {
+    if (!strcmp(str, "all")) {
+        *meta_category_count = CategoryCount;
+        return all_categories;
+    }
+    else if (!strcmp(str, "arithmetic")) {
+        *meta_category_count = arithmetic_count;
+        return arithmetic;
+    }
+    else return NULL;
+}
+
+const char *category_name(Category category) {
+    switch (category) {
+        case Addition:          return "addition";
+        case Subtraction:       return "subtraction";
+        case Multiplication:    return "multiplication";
+        case Division:          return "division";
+        case Exponentiation:    return "exponentiation";
+        default:                return "unknown";
+    }
 }
 
 Category get_category(const char *str) {
-    if      (!strcmp(str, "addition"))          return Addition;
-    else if (!strcmp(str, "subtraction"))       return Subtraction;
-    else if (!strcmp(str, "multiplication"))    return Multiplication;
-    else if (!strcmp(str, "division"))          return Division;
-    else if (!strcmp(str, "exponentiation"))    return Exponentiation;
-    else                                        return CategoryCount;
+    for (size_t i = 0; i < CategoryCount; i++) {
+        const char *name = category_name(all_categories[i]);
+        if (!strcmp(str, name)) return all_categories[i];
+    }
+    return CategoryCount;
 }

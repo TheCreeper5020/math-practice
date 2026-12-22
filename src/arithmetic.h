@@ -1,10 +1,12 @@
 #ifndef ARITHMETIC_H
 #define ARITHMETIC_H
 
-int addition(void);
-int subtraction(void);
-int multiplication(void);
-int division(void);
-int exponentiation(void);
+#include "return_values.h"
+
+CategoryReturn addition(void);
+CategoryReturn subtraction(void);
+CategoryReturn multiplication(void);
+CategoryReturn division(void);
+CategoryReturn exponentiation(void);
 
 #endif
