@@ -124,7 +124,7 @@ CategoryReturn division(void) {
 }
 
 CategoryReturn exponentiation(void) {
-    int a = rand_range_inclusive(1, 20);
+    int a = rand_range_inclusive(1, 15);
     int b = rand_range_inclusive(1, 5);
 
     int res = 1;
