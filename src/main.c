@@ -8,7 +8,8 @@
 #include <stdbool.h>
 
 void help(const char *progname) {
-    printf("Usage: %s [categories...]\n", progname);
+    if (progname)
+        printf("Usage: %s [categories...]\n", progname);
     printf("This program asks the user mathematical questions in specified categories.\n");
     printf("First, if no valid categories are provided on the command line, it asks the user to input some categories.\n");
     printf("Valid categories are listed at the end of this help message below. Note that meta-categories are sets of categories, and not in and of themselves treated as distinct categories.\n");
@@ -81,6 +82,9 @@ IOReturn read_user_categories(bool selection[static CategoryCount], size_t *num_
                 for (Category i = 0; i < CategoryCount; i++) {
                     printf("%c %s\n", selection[i] ? '+' : '-', category_name(i));
                 }
+            }
+            else if (!strcmp(tok, "help")) {
+                help(NULL);
             }
             else {
                 if (!process_selection(selection, num_selected, tok, remove_next)) {
