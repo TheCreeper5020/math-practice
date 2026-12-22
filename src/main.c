@@ -1,12 +1,31 @@
 #include "category.h"
 #include "return_values.h"
 #include "util.h"
-#include <ctype.h>
 #include <stdio.h>
 #include <time.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+
+void help(const char *progname) {
+    printf("Usage: %s [categories...]\n", progname);
+    printf("This program asks the user mathematical questions in specified categories.\n");
+    printf("First, if no valid categories are provided on the command line, it asks the user to input some categories.\n");
+    printf("Valid categories are listed at the end of this help message below. Note that meta-categories are sets of categories, and not in and of themselves treated as distinct categories.\n");
+    printf("Once category selection is locked in, this program will prompt you with a random question from a random selected category.\n");
+    printf("This program will let you know whether your answer to the prompted question is correct or incorrect, and will also provide the correct answer in the incorrect case.\n");
+    printf("Afterwards, your time will be printed.\n");
+    printf("You may, at any time, type in 'exit' into the question prompt; this is interpreted as meaning 'exit the program'.\n");
+    printf("Upon doing this, detailed statistics will be printed, including average time per question and percentage correct.\n");
+
+    printf("\nValid categories:\n");
+    printf("arithmetic (meta)\n");
+    for (size_t i = 0; i < arithmetic_count; i++) {
+        printf("|- %s\n", category_name(arithmetic[i]));
+    }
+
+    printf("\n'all' is a meta-category referring to every category.\n");
+}
 
 void update_selection(bool selection[static CategoryCount], size_t *num_selected, Category category, bool remove) {
     if (selection[category] != !remove) {
@@ -49,7 +68,10 @@ IOReturn read_user_categories(bool selection[static CategoryCount], size_t *num_
 
         bool remove_next = false;
         for (char *tok = strtok(input, " \n\r\t\v\f"); tok; tok = strtok(NULL, " \n\r\t\v\f")) {
-            if (!strcmp(tok, "end")) {
+            if (!strcmp(tok, "exit")) {
+                return IO_WANTS_EXIT;
+            }
+            else if (!strcmp(tok, "end")) {
                 return IO_SUCCESS;
             }
             else if (!strcmp(tok, "not")) {
@@ -76,13 +98,22 @@ int main(int argc, char **argv) {
     size_t num_selected = 0;
 
     if (argc > 1) {
+        bool displayed_help = false;
+
         for (int i = 1; i < argc; i++) {
-            if (!process_selection(selected, &num_selected, argv[i], false)) {
+            if (!strcmp(argv[i], "help") || !strcmp(argv[i], "-h") || !strcmp(argv[i], "--help")) {
+                if (!displayed_help) {
+                    help(argv[0]);
+                    displayed_help = true;
+                }
+            }
+            else if (!process_selection(selected, &num_selected, argv[i], false)) {
                 fprintf(stderr, "Invalid category: '%s'\n", argv[i]);
             }
         }
         if (num_selected == 0) {
-            printf("Please select at least one category.\n");
+            if (displayed_help) return 0;
+            else printf("Please select at least one category.\n");
         }
     }
     while (1) {
@@ -139,7 +170,7 @@ done_reading_categories: {}
 
     srand(time(NULL));
     while (1) {
-        Category ask = selection[rand() % num_selected];
+        Category ask = selection[rand_range_rightopen(0, num_selected)];
         struct timespec start, end;
 
         clock_gettime(CLOCK_MONOTONIC, &start);
@@ -155,6 +186,7 @@ done_reading_categories: {}
             case CATEGORY_INVALID_FORMAT:
                 answered++;
                 total_time += elapsed_seconds(start, end);
+                printf("You spent %lfs on this question.\n", elapsed_seconds(start, end));
                 break;
             case CATEGORY_IO_FAILURE:
                 fprintf(stderr, "IO error!\n");

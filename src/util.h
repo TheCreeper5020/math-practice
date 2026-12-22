@@ -5,7 +5,10 @@
 #include <stdio.h>
 
 // Generates an integer between [min, max)
-int rand_range(int min, int max);
+int rand_range_rightopen(int min, int max);
+
+// Generates an integer between [min, max]
+int rand_range_inclusive(int min, int max);
 
 IOReturn get_int_answer(long *result, const char *prompt_fmt, ...);
 IOReturn get_frac_answer(long *num, long *den, const char *prompt_fmt, ...);

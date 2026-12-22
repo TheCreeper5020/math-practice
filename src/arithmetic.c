@@ -1,11 +1,10 @@
 #include "arithmetic.h"
 #include "return_values.h"
-#include "unimpl.h"
 #include "util.h"
 
 CategoryReturn addition(void) {
-    int a = rand_range(1, 10000);
-    int b = rand_range(1, 10000);
+    int a = rand_range_rightopen(1, 10000);
+    int b = rand_range_rightopen(1, 10000);
 
     int res = a + b;
     long ans;
@@ -32,8 +31,8 @@ CategoryReturn addition(void) {
 }
 
 CategoryReturn subtraction(void) {
-    int a = rand_range(1, 10000);
-    int b = rand_range(1, 10000);
+    int a = rand_range_rightopen(1, 10000);
+    int b = rand_range_rightopen(1, 10000);
 
     int res = a - b;
     long ans;
@@ -60,8 +59,8 @@ CategoryReturn subtraction(void) {
 }
 
 CategoryReturn multiplication(void) {
-    int a = rand_range(1, 100);
-    int b = rand_range(1, 100);
+    int a = rand_range_rightopen(1, 100);
+    int b = rand_range_rightopen(1, 100);
 
     int res = a * b;
     long ans;
@@ -88,10 +87,10 @@ CategoryReturn multiplication(void) {
 }
 
 CategoryReturn division(void) {
-    int a = rand_range(1, 100);
-    int b = rand_range(1, 100);
+    int a = rand_range_rightopen(1, 100);
+    int b = rand_range_rightopen(1, 100);
     int cd = gcd(a, b);
-    int cm = rand_range(1, 5);
+    int cm = rand_range_inclusive(1, 5);
 
     int ra = a / cd, rb = b / cd;
     a *= cm;
@@ -125,8 +124,8 @@ CategoryReturn division(void) {
 }
 
 CategoryReturn exponentiation(void) {
-    int a = rand_range(1, 20);
-    int b = rand_range(1, 5);
+    int a = rand_range_inclusive(1, 20);
+    int b = rand_range_inclusive(1, 5);
 
     int res = 1;
     for (int i = 0; i < b; i++) res *= a;

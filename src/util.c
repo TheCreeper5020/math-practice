@@ -5,10 +5,14 @@
 #include <stdio.h>
 #include <string.h>
 
-int rand_range(int min, int max) {
-    if (min > max) return rand_range(max, min);
+int rand_range_rightopen(int min, int max) {
+    if (min > max) return rand_range_rightopen(max, min);
     int range = max - min;
     return rand() % range + min;
+}
+
+int rand_range_inclusive(int min, int max) {
+    return rand_range_rightopen(min, max+1);
 }
 
 static IOReturn read_input(char *buf, size_t size, FILE *file) {
@@ -30,21 +34,35 @@ static IOReturn read_input(char *buf, size_t size, FILE *file) {
     return IO_SUCCESS;
 }
 
+static IOReturn prompt_user(char *buf, size_t bufsz, const char *prompt_fmt, va_list prompt_args) {
+    do {
+        va_list new;
+        va_copy(new, prompt_args);
+        vprintf(prompt_fmt, new);
+        va_end(new);
+        
+        IOReturn retn = read_input(buf, bufsz, stdin);
+        if (retn != IO_SUCCESS) return retn;
+    } while (buf[strspn(buf, " \n\r\v\t\f")] == '\0');
+
+    return IO_SUCCESS;
+}
+
 IOReturn get_int_answer(long *result, const char *prompt_fmt, ...) {
     va_list args;
     va_start(args, prompt_fmt);
-    vprintf(prompt_fmt, args);
-    va_end(args);
 
     char answer[1024];
-    IOReturn retn = read_input(answer, sizeof(answer), stdin);
+    IOReturn retn = prompt_user(answer, sizeof(answer), prompt_fmt, args);
     if (retn != IO_SUCCESS) return retn;
+
+    va_end(args);
 
     char *endp;
     *result = strtol(answer, &endp, 10);
     endp += strspn(endp, " \n\r\v\t\f");
 
-    if (*endp || endp == answer) {
+    if (*endp) {
         return IO_INVALID_FMT;
     }
 
@@ -54,12 +72,12 @@ IOReturn get_int_answer(long *result, const char *prompt_fmt, ...) {
 IOReturn get_frac_answer(long *num, long *den, const char *prompt_fmt, ...) {
     va_list args;
     va_start(args, prompt_fmt);
-    vprintf(prompt_fmt, args);
-    va_end(args);
 
     char answer[1024];
-    IOReturn retn = read_input(answer, sizeof(answer), stdin);
+    IOReturn retn = prompt_user(answer, sizeof(answer), prompt_fmt, args);
     if (retn != IO_SUCCESS) return retn;
+
+    va_end(args);
 
     if (strchr(answer, '/')) {
         if (sscanf(answer, " %ld / %ld ", num, den) != 2) return IO_INVALID_FMT;
@@ -71,33 +89,11 @@ IOReturn get_frac_answer(long *num, long *den, const char *prompt_fmt, ...) {
         *den = 1;
         endp += strspn(endp, " \n\r\v\t\f");
 
-        if (*endp || endp == answer) {
+        if (*endp) {
             return IO_INVALID_FMT;
         }
 
         return IO_SUCCESS;
-    }
-}
-
-int gcd(int x, int y) {
-    int tmp;
-    while (y) {
-        tmp = y;
-        y = x % y;
-        x = tmp;
-    }
-    return x;
-}
-
-void iflush(FILE *ifp) {
-    int c;
-    while ((c = getc(ifp)) != '\n' && c != EOF);
-}
-
-void print_frac(int num, int den) {
-    printf("%d", num);
-    if (den != 1) {
-        printf(" / %d", den);
     }
 }
 
@@ -126,4 +122,26 @@ char read_char(char *actions, char dfl, char *prompt_fmt, ...) {
     }
 
     return c;
+}
+
+int gcd(int x, int y) {
+    int tmp;
+    while (y) {
+        tmp = y;
+        y = x % y;
+        x = tmp;
+    }
+    return x;
+}
+
+void iflush(FILE *ifp) {
+    int c;
+    while ((c = getc(ifp)) != '\n' && c != EOF);
+}
+
+void print_frac(int num, int den) {
+    printf("%d", num);
+    if (den != 1) {
+        printf(" / %d", den);
+    }
 }
